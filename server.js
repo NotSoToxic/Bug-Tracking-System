@@ -27,7 +27,17 @@ app.use((req, res, next) => {
   res.set('Content-Security-Policy', "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
   next();
 });
-app.get('/', (req, res) => res.sendFile('index.html', { root: publicDirectory }));
+app.get('/', (req, res) => res.send(`<!doctype html>
+  <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Bug Tracking System</title>
+      <link rel="stylesheet" href="/styles.css">
+      <script src="/app.js" defer></script>
+    </head>
+    <body><div id="root"></div></body>
+  </html>`));
 app.get('/app.js', (req, res) => {
   if (bundle !== null) return res.type('js').send(bundle);
   if (process.env.VERCEL) return res.sendFile('app.js', { root: publicDirectory });
