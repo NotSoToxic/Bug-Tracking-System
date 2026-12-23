@@ -98,3 +98,5 @@ For each of `/api/tickets`, `/api/projects` and `/api/users`, use `GET` to list 
 - Members can read all three lists and create or edit tickets. Admins also manage projects and accounts and can delete tickets.
 - A ticket references one project and optionally one user. Deleting a user unassigns their tickets within the same transaction. Projects with tickets must be emptied before deletion.
 - The server uses MongoDB transactions. For local development, use a replica set. The app loads all tickets into React, which keeps this small workspace simple. A larger deployment could move filtering and pagination into MongoDB queries.
+
+#### p.s i have generated this readme based on the commit history for better flow understanding
