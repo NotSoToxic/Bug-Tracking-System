@@ -3,11 +3,13 @@ import { rateLimit } from 'express-rate-limit';
 import { parseCookie } from 'cookie';
 import { SignJWT, jwtVerify } from 'jose';
 import { randomBytes } from 'node:crypto';
+import { join } from 'node:path';
 import { buildSync } from 'esbuild';
 import { demo, users, projects, tickets, nextId, transaction, hashPassword, matchesPassword } from './database.js';
 
 const app = express();
 const port = Number(process.env.PORT || (demo ? 3001 : 3000));
+const publicDirectory = join(import.meta.dirname, 'public');
 const secret = process.env.JWT_SECRET ? Buffer.from(process.env.JWT_SECRET) : randomBytes(32);
 const cookieName = demo ? 'bug_tracking_system_demo_session' : 'bug_tracking_system_session';
 const hasUsers = async () => Boolean(await users.findOne({}, { projection: { _id: 1 } }));
@@ -20,28 +22,24 @@ function buildFrontend() {
     loader: { '.js': 'jsx' }, jsx: 'automatic'
   }).outputFiles[0].text;
 }
-const bundle = process.argv.includes('--dev') ? null : buildFrontend();
+const bundle = process.env.VERCEL || process.argv.includes('--dev') ? null : buildFrontend();
 app.use((req, res, next) => {
   res.set('Content-Security-Policy', "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
   next();
 });
-app.get('/', (req, res) => res.send(`<!doctype html>
-  <html lang="en">
-    <head>
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1">
-      <title>Bug Tracking System</title>
-      <link rel="stylesheet" href="/styles.css">
-      <script src="/app.js" defer></script>
-    </head>
-    <body><div id="root"></div></body>
-  </html>`));
-app.get('/app.js', (req, res) => res.type('js').send(bundle ?? buildFrontend()));
+app.get('/', (req, res) => res.sendFile('index.html', { root: publicDirectory }));
+app.get('/app.js', (req, res) => {
+  if (bundle !== null) return res.type('js').send(bundle);
+  if (process.env.VERCEL) return res.sendFile('app.js', { root: publicDirectory });
+  res.type('js').send(buildFrontend());
+});
 app.get('/favicon.ico', (req, res) => res.sendStatus(204));
-app.get('/styles.css', (req, res) => res.sendFile('styles.css', { root: import.meta.dirname }));
+app.get('/styles.css', (req, res) => res.sendFile(
+  'styles.css', { root: process.env.VERCEL ? publicDirectory : import.meta.dirname }
+));
 app.get('/inter.woff2', (req, res) => res.sendFile(
-  'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
-  { root: import.meta.dirname }
+  process.env.VERCEL ? 'inter.woff2' : 'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+  { root: process.env.VERCEL ? publicDirectory : import.meta.dirname }
 ));
 
 // Input validation shared by the forms.

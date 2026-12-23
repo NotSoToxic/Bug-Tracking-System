@@ -27,9 +27,13 @@ The Worker serves the static React build and forwards `/api` requests to the Exp
 
 1. Deploy this app's API to a Node.js 22.13+ host. Configure `MONGODB_URI` and a private, persistent `JWT_SECRET`. Set `HOST=0.0.0.0` so the host can receive requests, and make its HTTPS origin reachable.
 2. Set the Worker variable `API_ORIGIN` in Cloudflare to the API's HTTPS origin (for example, `https://bugs-api.example.com`, without a path). Configure it for both production and preview environments if you use previews.
-3. Configure the Cloudflare Workers build command as `npm run build` and the deploy command as `npx wrangler deploy`. The Wrangler config publishes `dist/` and routes `/api` to the API origin.
+3. Configure the Cloudflare Workers build command as `npm run build` and the deploy command as `npx wrangler deploy`. The Wrangler config publishes `public/` and routes `/api` to the API origin.
 
-To build locally, run `npm ci` and `npm run build`. The generated `dist/` folder contains the HTML, JavaScript, CSS and font assets.
+To build locally, run `npm ci` and `npm run build`. The `public/` folder contains the HTML, JavaScript, CSS and font assets.
+
+## Deploy the full app on Vercel
+
+Vercel runs the Express app as a function and serves the frontend assets from `public/`. Import the repository in Vercel, keep the root directory at the project root, and set `MONGODB_URI`, `JWT_SECRET` and `HOST=0.0.0.0` as environment variables. `vercel.json` runs `npm run build` before deployment. In MongoDB Atlas, allow connections from Vercel's outbound IP addresses; those addresses are static only when the Vercel project has Static IPs enabled.
 
 ## Assignment emails
 

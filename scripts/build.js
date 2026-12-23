@@ -1,9 +1,9 @@
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildSync } from 'esbuild';
 
 const root = process.cwd();
-const output = join(root, 'dist');
+const output = join(root, 'public');
 
 mkdirSync(output, { recursive: true });
 buildSync({
@@ -19,15 +19,3 @@ copyFileSync(
   join(root, 'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'),
   join(output, 'inter.woff2')
 );
-writeFileSync(join(output, 'index.html'), `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bug Tracking System</title>
-    <link rel="stylesheet" href="/styles.css">
-    <script src="/app.js" defer></script>
-  </head>
-  <body><div id="root"></div></body>
-</html>
-`);

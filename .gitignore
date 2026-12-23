@@ -2,3 +2,6 @@
 .dev.vars
 node_modules/
 dist/
+/public/app.js
+/public/styles.css
+/public/inter.woff2
