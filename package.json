@@ -10,7 +10,7 @@
     "dev": "node --env-file-if-exists=.env server.js --dev",
     "start": "node --env-file-if-exists=.env server.js",
     "demo": "node --env-file-if-exists=.env server.js --demo",
-    "build": "esbuild App.js --bundle --loader:.js=jsx --jsx=automatic --minify --outfile=dist/app.js"
+    "build": "node scripts/build.js"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.2",
@@ -24,5 +24,8 @@
     "mongodb": "7.10.1",
     "react": "19.2.8",
     "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
   }
 }

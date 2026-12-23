@@ -21,6 +21,16 @@ For development, run `npm run dev` and refresh the browser to pick up React and 
 
 Choose one command at a time. Both serve the frontend and API on port 3000. Press Ctrl+C to stop the server before switching commands. Set `PORT` in `.env` to change the port.
 
+## Deploy the frontend on Cloudflare Workers
+
+The Worker serves the static React build and forwards `/api` requests to the Express server. Deploy the API separately to a Node.js host; it requires MongoDB Atlas and cannot run as a static Cloudflare deployment.
+
+1. Deploy this app's API to a Node.js 22.13+ host. Configure `MONGODB_URI` and a private, persistent `JWT_SECRET`. Set `HOST=0.0.0.0` so the host can receive requests, and make its HTTPS origin reachable.
+2. Set the Worker variable `API_ORIGIN` in Cloudflare to the API's HTTPS origin (for example, `https://bugs-api.example.com`, without a path). Configure it for both production and preview environments if you use previews.
+3. Configure the Cloudflare Workers build command as `npm run build` and the deploy command as `npx wrangler deploy`. The Wrangler config publishes `dist/` and routes `/api` to the API origin.
+
+To build locally, run `npm ci` and `npm run build`. The generated `dist/` folder contains the HTML, JavaScript, CSS and font assets.
+
 ## Assignment emails
 
 Express uses the [EmailJS REST API](https://www.emailjs.com/docs/rest-api/send/) to notify a ticket's new assignee. This works when you create an assigned ticket, assign a previously unassigned ticket or change the assignee. Demo mode always skips email.

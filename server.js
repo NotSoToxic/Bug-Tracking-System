@@ -334,7 +334,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong. Please try again.' });
 });
 
-app.listen(port, '127.0.0.1', error => {
+app.listen(port, process.env.HOST || '127.0.0.1', error => {
   if (error?.code === 'EADDRINUSE') {
     console.error('Port ' + port + ' is busy. Stop the other server with Ctrl+C or set PORT in .env.');
     process.exit(1);
